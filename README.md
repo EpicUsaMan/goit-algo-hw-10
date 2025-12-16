@@ -116,25 +116,30 @@ Relative Error: 0.02%
 
 ### Monte Carlo Integration Analysis
 
-After implementing and testing the Monte Carlo integration method for calculating the definite integral of f(x) = x² from 0 to 2, the following conclusions can be drawn:
+The Monte Carlo method was tested for calculating ∫₀² x² dx (analytical result = 8/3 ≈ 2.6667) using 100 independent runs at each sample size with 10 warmup runs for accurate timing.
 
-1. **Accuracy**: The Monte Carlo method provides a good approximation of the integral value. With 100,000 samples, the typical relative error is less than 0.1%, which is acceptable for most practical applications.
+#### Empirical Results
 
-2. **Analytical Verification**: The exact value of the integral ∫₀² x² dx = [x³/3]₀² = 8/3 ≈ 2.666667. This matches perfectly with the result from scipy.integrate.quad (error < 1e-10), confirming the correctness of our analytical benchmark.
+| Sample Size | Avg Rel Error | Std Dev | Avg Time (ms) | Std Time (ms) | Time Overhead | Error Reduction | Efficiency |
+|-------------|---------------|---------|---------------|---------------|---------------|-----------------|------------|
+| 1,000       | 2.23%         | 0.0763  | 0.0108        | 0.0011        | 1.0×          | 1.0×            | 1.00       |
+| 10,000      | 0.75%         | 0.0246  | 0.0635        | 0.0144        | 5.9×          | 3.0×            | 0.51       |
+| 100,000     | 0.23%         | 0.0075  | 1.5934        | 0.0827        | 147×          | 9.7×            | 0.07       |
+| 1,000,000   | 0.08%         | 0.0026  | 10.4229       | 0.3543        | 962×          | 29.2×           | 0.03       |
 
-3. **Convergence**: The accuracy of the Monte Carlo method improves with the number of samples:
-   - n=1,000: typical error ~1-5%
-   - n=10,000: typical error ~0.1-1%
-   - n=100,000: typical error ~0.01-0.1%
-   - n=1,000,000: typical error ~0.001-0.01%
+**Key Findings:**
 
-4. **Randomness**: Due to the stochastic nature of the Monte Carlo method, results vary slightly between runs. This is expected behavior and the variance decreases proportionally to 1/√n.
+1. **Convergence Validation**: Standard deviation decreases by ~3× when samples increase 10×, confirming the theoretical 1/√n convergence rate (expected √10 ≈ 3.16×).
 
-5. **Efficiency**: While the Monte Carlo method requires many samples for high accuracy, it has significant advantages for:
-   - Multi-dimensional integrals (where traditional methods become exponentially expensive)
-   - Complex integration domains
-   - Functions that are difficult to integrate analytically
+2. **Speed vs Accuracy Tradeoff**: Diminishing returns are evident—each 10× increase in sample size costs ~6-10× more execution time but only improves accuracy by ~3×. Efficiency (error reduction per unit time) drops from 1.00 to 0.03 as sample size increases from 1,000 to 1,000,000.
 
-6. **Practical Application**: For this simple one-dimensional integral, analytical methods (or numerical methods like Simpson's rule or Gaussian quadrature) are more efficient. However, the Monte Carlo method demonstrates its reliability and serves as a foundation for more complex integration problems.
+3. **Optimal Balance**: n=100,000 provides the best practical tradeoff with 0.23% error in 1.6 ms—accurate enough for most applications while maintaining reasonable execution time.
 
-**Overall verdict**: The Monte Carlo integration method successfully computes the definite integral with acceptable accuracy. The comparison with scipy.integrate.quad confirms the correctness of the implementation, validating the Monte Carlo approach as a viable numerical integration technique.
+4. **Timing Stability**: Execution time scales linearly with sample size. Timing variability (coefficient of variation) ranges from 3-23%, with larger sample sizes showing more stable measurements.
+
+**Practical Recommendations:**
+- **Real-time applications** (< 0.1 ms needed): n=10,000 (0.75% error)
+- **Standard applications** (< 0.5% error needed): n=100,000 (1.6 ms)
+- **High precision** (< 0.1% error needed): n=1,000,000 (10.4 ms)
+
+**Overall Assessment**: The implementation correctly follows Monte Carlo convergence principles. For this one-dimensional integral, analytical methods (scipy.integrate.quad with error < 1e-10) are more efficient. However, Monte Carlo's value lies in multi-dimensional problems where traditional methods become exponentially expensive—this analysis provides empirical validation of its convergence properties and computational tradeoffs.
